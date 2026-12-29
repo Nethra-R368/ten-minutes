@@ -7,16 +7,18 @@ const KEY = { bookings: 'ten-minutes.bookings', draft: 'ten-minutes.draft', zone
 const load = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const save = (k: string, v: string) => { try { localStorage.setItem(k, v); return true; } catch { return false; } };
 
-export interface Place { month: string | null; day: Day | null; slot: number | null; done: number | null; move: number | null }
+export type View = 'month' | 'week' | 'column';
+export interface Place { view: View; month: string | null; day: Day | null; slot: number | null; done: number | null; move: number | null }
 
 function readPlace(): Place {
   const q = new URLSearchParams(location.search);
   const ms = (k: string) => { const n = Date.parse(q.get(k) ?? ''); return Number.isNaN(n) ? null : n; };
-  const day = q.get('date'); const month = q.get('month');
-  return { day: isDay(day) ? day : null, month: isDay(`${month}-01`) ? month : null, slot: ms('slot'), done: ms('done'), move: ms('move') };
+  const day = q.get('date'); const month = q.get('month'); const view = q.get('view');
+  return { view: view === 'week' || view === 'column' ? view : 'month', day: isDay(day) ? day : null, month: isDay(`${month}-01`) ? month : null, slot: ms('slot'), done: ms('done'), move: ms('move') };
 }
 const writePlace = (p: Place) => {
   const q = new URLSearchParams();
+  if (p.view !== 'month') q.set('view', p.view);
   if (p.month) q.set('month', p.month);
   if (p.day) q.set('date', p.day);
   for (const k of ['slot', 'done', 'move'] as const) if (p[k] !== null) q.set(k, new Date(p[k]).toISOString().slice(0, 16) + 'Z');
@@ -31,10 +33,15 @@ export function usePlace() {
   useEffect(() => { const back = () => set(readPlace()); addEventListener('popstate', back); return () => removeEventListener('popstate', back); }, []);
   const go = useCallback((change: Partial<Place>, how: 'push' | 'replace' = 'replace') => {
     const next = { ...latest.current, ...change }; latest.current = next;
-    history[how === 'push' ? 'pushState' : 'replaceState'](null, '', writePlace(next)); set(next);
+    // an entry of our own remembers that the page before it was this page too, so Back never leaves by surprise
+    if (how === 'push') history.pushState({ own: true }, '', writePlace(next)); else history.replaceState(history.state, '', writePlace(next));
+    set(next);
   }, []);
   return [place, go] as const;
 }
+
+/** One step back, and never out of the page: whoever came by a link to a time has nothing of ours behind them. */
+export const stepBack = (otherwise: () => void) => { if (history.state?.own) history.back(); else otherwise(); };
 
 /** The current time, refreshed often enough that a time which has passed is never offered for long. */
 export function useNow() {
@@ -61,13 +68,4 @@ export function useBookings() {
 
 export function useDraft() {
   const [draft, set] = useState<Details>(() => { try { const d = JSON.parse(sessionStorage.getItem(KEY.draft) ?? 'null'); return d && Array.isArray(d.guests) ? { ...EMPTY, ...d } : EMPTY; } catch { return EMPTY; } });
-  const change = (d: Details) => { set(d); try { sessionStorage.setItem(KEY.draft, JSON.stringify(d)); } catch { /* only forgotten */ } };
-  return [draft, change] as const;
-}
-
-export function useNarrow() {
-  const query = '(max-width: 767px)';
-  const [narrow, set] = useState(() => matchMedia(query).matches);
-  useEffect(() => { const m = matchMedia(query); const f = () => set(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
-  return narrow;
-}
+  const change = (d: Details) => { set(d); try { sessionStorage.setItem(K

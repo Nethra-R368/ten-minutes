@@ -93,7 +93,7 @@ test('old, broken and foreign links end somewhere useful', async () => {
   await p.evaluate(() => { localStorage['ten-minutes.bookings'] = '{broken'; localStorage['ten-minutes.zone'] = 'Mars/Base'; }); await p.goto(base); await p.locator('.slot').first().waitFor();
 });
 test('while the times are on their way, their places are held', async () => {
-  const p = await open('&wait=600&month=2027-01'); assert.equal(await p.locator('.ghost').count(), 31); assert.equal(await p.locator('.bar').count(), 5);
+  const p = await open('&wait=600&month=2027-01'); assert.equal(await p.locator('.ghost').count(), 31); assert.equal(await p.locator('.hold').count(), 5);
   const before = await p.locator('.card').boundingBox(); await p.locator('.slot').first().waitFor(); assert.deepEqual(await p.locator('.card').boundingBox(), before);
 });
 test('the calendar file has the right time', async () => {

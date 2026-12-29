@@ -86,11 +86,11 @@ export function times(day: Day, zone: string, host: Host, now: number, taken: Re
 
 export interface Cell { day: Day; show: boolean; label: string }
 /** The days to draw. Late in a month the past weeks make room for the next days, so there is always something to pick. */
-export function cells(month: string, today: Day): Cell[] {
+export function cells(month: string, today: Day, roll = true): Cell[] {
   const first = `${month}-01`;
   const length = dayNumber(`${addMonths(month, 1)}-01`) - dayNumber(first);
   const left = length - (dayNumber(today) - dayNumber(first));
-  const rolling = monthOf(today) === month && left <= 7;
+  const rolling = roll && monthOf(today) === month && left <= 7;
   const from = rolling ? addDays(today, -21) : first;
   const start = addDays(from, -weekday(from));
   const count = rolling ? 35 : Math.ceil((weekday(first) + length) / 7) * 7;
@@ -106,3 +106,8 @@ export const ordinal = (n: number) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th'
 export const clockText = (minutes: number, h24: boolean) => { const h = Math.floor(minutes / 60); const m = pad(minutes % 60); return h24 ? `${pad(h)}:${m}` : `${h % 12 || 12}:${m}${h < 12 ? 'am' : 'pm'}`; };
 export const longDay = (d: Day) => `${WEEKDAYS[weekday(d)]}, ${MONTHS[+d.slice(5, 7) - 1]} ${+d.slice(8)}, ${d.slice(0, 4)}`;
 export const gmt = (ms: number, zone: string) => { const o = offset(ms, zone); const a = Math.abs(o); return `GMT${o < 0 ? '-' : '+'}${Math.floor(a / 60)}${a % 60 ? ':' + pad(a % 60) : ''}`; };
+/** The texts of a day's times. When clocks go back an hour comes twice, so those times also say which one they are. */
+export function slotTexts(list: number[], zone: string, h24: boolean): string[] {
+  const plain = list.map((at) => clockText(wall(at, zone).minutes, h24));
+  return plain.map((t, i) => plain.indexOf(t) !== plain.lastIndexOf(t) ? `${t} (${gmt(list[i], zone)})` : t);
+}

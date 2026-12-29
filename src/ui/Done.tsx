@@ -14,7 +14,7 @@ export function Done({ booking: b, zone, h24, now, onMove, onCancel }: { booking
     <section className="done" aria-label="Your booking">
       <span className="tick"><Icon name="check" size={24} /></span>
       <h1 tabIndex={-1}>You are booked</h1>
-      <p>Ten minutes with {HOST.name}. Bring one question.</p>
+      <p>Ten minutes with {HOST.name.split(' ')[0]}. Bring one question.</p>
       <dl>
         <dt>When</dt><dd>{longDay(wall(b.at, zone).day)}<br />{span(b.at, zone, h24)} <small>({zone.replaceAll('_', ' ')})</small></dd>
         <dt>Who</dt><dd>{b.name}<br /><small>{b.email}</small>{b.guests.map((g) => <span key={g}><br /><small>{g}</small></span>)}</dd>

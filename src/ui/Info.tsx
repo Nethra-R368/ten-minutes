@@ -22,9 +22,10 @@ export function Info({ zone, h24, now, slot, moving, onZone }: { zone: string; h
         {moving !== null && <li className="was"><Icon name="day" /><span>Moving from<br /><s>{longDay(wall(moving, zone).day)}, {span(moving, zone, h24)}</s></span></li>}
         {slot !== null && <li><Icon name="day" /><span>{longDay(wall(slot, zone).day)}<br />{span(slot, zone, h24)}</span></li>}
         <li><Icon name="clock" /><span>{HOST.minutes} min</span></li>
-        <li><Icon name="link" /><span>Link meeting</span></li>
+        <li><Icon name="link" /><span>Video call</span></li>
         <li>{slot === null ? <ZonePicker zone={zone} now={now} onZone={onZone} /> : <><Icon name="globe" /><span>{zone.replaceAll('_', ' ')}</span></>}</li>
       </ul>
+      <p className="label">Practice build. Nothing you type leaves this browser.</p>
     </section>
   );
 }
