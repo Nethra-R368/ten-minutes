@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addMonths, cells, clockText, dayStart, gmt, isDay, moment, ordinal, times, wall, weekday, zoneName, zoneWords } from '../src/model/time.ts';
+import { addMonths, cells, clockText, dayStart, gmt, isDay, moment, ordinal, slotTexts, times, wall, weekday, zoneName, zoneWords } from '../src/model/time.ts';
 import { HOST, calendarFile, problems, readBookings } from '../src/model/booking.ts';
 
 const at = (s: string) => Date.parse(s);
@@ -51,6 +51,10 @@ test('a day that starts at one o\'clock, and one that starts twice', () => {
 test('a whole month is fast enough to compute while a finger is still down', () => {
   const t = performance.now(); for (const c of cells('2027-02', '2026-12-29')) free(c.day, 'America/Bogota');
   assert.ok(performance.now() - t < 150, `took ${Math.round(performance.now() - t)} ms`);
+});
+test('the hour that comes twice is told apart', () => {
+  const [a, b] = [at('2027-11-07T05:30:00Z'), at('2027-11-07T06:30:00Z')];
+  assert.deepEqual(slotTexts([a, b, b + 3_600_000], 'America/New_York', false), ['1:30am (GMT-4)', '1:30am (GMT-5)', '2:30am']);
 });
 test('zones with odd offsets', () => { assert.equal(gmt(now, 'Asia/Kathmandu'), 'GMT+5:45'); assert.equal(gmt(now, 'America/St_Johns'), 'GMT-3:30'); assert.equal(gmt(now, 'UTC'), 'GMT+0'); });
 test('zones carry the name people know, and are found by the old one too', () => {

@@ -32,7 +32,7 @@ export function Form({ at, typed, zone, h24, sheet, moving, draft, onDraft, onCo
     if (e.shiftKey ? document.activeElement === a : document.activeElement === z) { e.preventDefault(); (e.shiftKey ? z : a).focus(); }
   };
   const body = (
-    <form className="form" ref={form} tabIndex={-1} noValidate onSubmit={send} onKeyDown={keys} aria-label="Your details" {...(sheet && { role: 'dialog', 'aria-modal': true })}>
+    <form className="form" ref={form} tabIndex={-1} noValidate onSubmit={send} onKeyDown={keys} aria-label="Your details">
       <div className="fields">
         {sheet && <><h2>Confirm your details</h2><p className="chips"><span><Icon name="day" size={14} />{longDay(wall(at, zone).day)}, {clockText(wall(at, zone).minutes, h24).replace(/([ap]m)/, ' $1')}</span><span><Icon name="clock" size={14} />{HOST.minutes} min</span></p></>}
         <Field label="Your name" need error={wrong.name}>{(a) => <input {...a} autoComplete="name" value={draft.name} onChange={(e) => set({ name: e.target.value })} />}</Field>
@@ -47,5 +47,5 @@ export function Form({ at, typed, zone, h24, sheet, moving, draft, onDraft, onCo
       <div className="actions"><button type="button" className="plain" onClick={onBack}>Back</button><button type="submit" className="main">{moving ? 'Move the call' : 'Confirm'}</button></div>
     </form>
   );
-  return sheet ? <div className="shade" onPointerDown={(e) => { if (e.target === e.currentTarget) onBack(); }}>{body}</div> : body;
+  return sheet ? <div className="shade" onPointerDown={(e) => { if (e.target === e.currentTarget) onBack(); }}><div className="dialog" role="dialog" aria-modal="true" aria-label="Confirm your details">{body}</div></div> : body;
 }

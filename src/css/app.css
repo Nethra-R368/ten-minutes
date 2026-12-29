@@ -3,7 +3,7 @@
 :root {
   color-scheme: light dark;
   --page: #fafafa; --card: #fff; --line: #e5e7eb; --soft: #f4f4f5; --thumb: #fff;
-  --head: #070a0d; --ink: #3c3e44; --quiet: #696c73; --faint: #a1a4ab;
+  --head: #070a0d; --ink: #3c3e44; --quiet: #696c73; --faint: #6a6d74;
   --open: #e5e7eb; --pick: #292929; --on-pick: #fff;
   --slot: #fff; --slot-line: #e0e0e0; --slot-under: #d4d4d4; --slot-over: #fafafa;
   --field-line: #dfdfdf; --bad: #c10007; --link: #1f6feb; --ghost: #f7f8fa; --ghost-in: #eaecf0; --bar: #f6f6f6;
@@ -13,7 +13,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --page: #111; --card: #171717; --line: #262626; --soft: #202020; --thumb: #313131;
-    --head: #fafafa; --ink: #d9d9d9; --quiet: #a3a3a3; --faint: #7d7d7d;
+    --head: #fafafa; --ink: #d9d9d9; --quiet: #a3a3a3; --faint: #8c8c8c;
     --open: #404040; --pick: #fafafa; --on-pick: #171717;
     --slot: #1d1d1d; --slot-line: #3b3b3b; --slot-under: #2f2f2f; --slot-over: #262626;
     --field-line: #3b3b3b; --bad: #ff8a80; --link: #7db3ff; --ghost: #202020; --ghost-in: #2c2c2c; --bar: #242424; --rule: #4d4d4d; --stripe: #393939; --stripe-gap: #262626; --focus: #fafafa;
@@ -83,8 +83,8 @@ button { border: 0; background: none; padding: 0; cursor: pointer; }
 .day[aria-pressed=true] { background: var(--pick); color: var(--on-pick); font-weight: 600; }
 .day[aria-pressed=true]:focus-visible { outline-offset: 2px; }
 .day[aria-current]::after { content: ''; position: absolute; left: calc(50% - 2.800px); top: 71%; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
-.day small { position: absolute; left: 4px; top: 3px; font-size: 10px; line-height: 13px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--ink); }
-.day[aria-pressed=true] small { color: inherit; }
+.day[data-label]::before { content: attr(data-label); position: absolute; left: 4px; top: 3px; font-size: 10px; line-height: 13px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--ink); }
+.day[aria-pressed=true]::before { color: inherit; }
 .ghost { background: var(--ghost); }
 .ghost::after { content: ''; width: 61%; height: 54%; border-radius: 8px; background: var(--ghost-in); animation: breathe 1.400s ease-in-out infinite; }
 .none { font-size: 14px; color: var(--quiet); }
@@ -108,7 +108,7 @@ button { border: 0; background: none; padding: 0; cursor: pointer; }
 .hold { flex: none; height: 24px; margin: 0 0 8px 0; border-radius: 6px; background: var(--bar); animation: breathe 1.400s ease-in-out infinite; }
 
 /* week and columns */
-.page > .views { position: fixed; top: 16px; right: 16px; }
+.page > header .views { position: fixed; top: 16px; right: 16px; }
 .views button { width: 26.660px; min-width: 0; padding: 0; display: grid; place-items: center; }
 .views .icon { stroke-width: 1.800; }
 .board { display: grid; grid-template-columns: 424px 1fr; height: 100dvh; background: var(--card); overflow: hidden; }
@@ -182,7 +182,8 @@ button { border: 0; background: none; padding: 0; cursor: pointer; }
 .main:hover { opacity: .88; }
 
 .shade { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding-bottom: clamp(0px, 100dvh - 720px, 20dvh); background: var(--shade); }
-.shade .form { width: 510px; max-height: 96dvh; border-radius: 16px; background: var(--card); }
+.dialog { width: 510px; max-height: 96dvh; border-radius: 16px; background: var(--card); overflow: hidden; }
+.shade .form { max-height: inherit; }
 .shade .fields { overflow: auto; overscroll-behavior: contain; padding: 24px 24px 12px; }
 .form h2 { font-size: 20px; line-height: 18px; font-weight: 600; letter-spacing: -.035em; color: var(--head); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 14px; }
@@ -244,7 +245,8 @@ button { border: 0; background: none; padding: 0; cursor: pointer; }
   .list { padding: 3px 24px 24px; overflow: visible; }
   .slot { height: 42px; font-size: 16px; }
   .shade { display: flex; flex-direction: column; justify-content: flex-end; padding: 0; }
-  .shade .form { width: 100%; max-height: 92dvh; border-radius: 0; animation: up .22s ease-out; }
+  .dialog { width: 100%; max-height: 92dvh; border-radius: 0; animation: up .22s ease-out; }
+  .shade .form { animation: none; }
   .shade .fields { padding: 24px 24px 12px; }
   .form h2 { line-height: 24px; }
   .chips { margin: 12px 0 16px; }

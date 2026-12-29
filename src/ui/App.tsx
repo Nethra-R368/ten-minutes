@@ -8,7 +8,7 @@ import { Form } from './Form.tsx';
 import { Info } from './Info.tsx';
 import { Times } from './Times.tsx';
 import { Clock, Views } from './Switch.tsx';
-import { useBookings, useDraft, useMedia, useNow, usePlace, usePreferences } from './state.ts';
+import { stepBack, useBookings, useDraft, useMedia, useNow, usePlace, usePreferences } from './state.ts';
 
 /** Free times for every day on show. `?wait=1500` answers late, to see and test the loading state. */
 function useFree(days: Day[], zone: string, now: number, taken: ReadonlySet<number>) {
@@ -60,10 +60,12 @@ export function App() {
 
   const card = useRef<HTMLDivElement>(null);
   const before = useRef(step);
+  const left = useRef<number | null>(null); // the time that was open last
+  if (step === 'form') left.current = place.slot;
   useEffect(() => { // after a step the keyboard goes on where the eyes are
     if (before.current === step) return;
     before.current = step;
-    (step === 'pick' ? card.current?.querySelector<HTMLElement>('.slot, .cell[tabindex="0"]') : step === 'done' ? card.current?.querySelector<HTMLElement>('h1') : null)?.focus({ preventScroll: true });
+    (step === 'pick' ? card.current?.querySelector<HTMLElement>(`[data-at="${left.current}"]`) ?? card.current?.querySelector<HTMLElement>('.slot, .cell[tabindex="0"]') : step === 'done' ? card.current?.querySelector<HTMLElement>('h1') : null)?.focus({ preventScroll: true });
   }, [step]);
 
   const confirm = (details: Details) => {
@@ -81,7 +83,7 @@ export function App() {
   const info = <Info zone={zone} h24={h24} now={now} slot={step === 'form' ? place.slot : null} moving={place.move} onZone={setZone} />;
   const calendar = <Calendar grid={grid} month={month} today={today} day={day} free={free} first={monthOf(today)} last={last}
     onDay={(d) => { setNotice(''); go({ day: d, month }); }} onMonth={(n) => { setNotice(''); go({ month: addMonths(month, n), day: null }); }} />;
-  const form = (sheet: boolean) => step === 'form' && <Form key={place.slot} at={place.slot!} typed={typed.current} zone={zone} h24={h24} sheet={sheet} moving={place.move !== null} draft={draft} onDraft={setDraft} onConfirm={confirm} onBack={() => { if (history.state === null && history.length > 1) history.back(); else go({ slot: null }); }} />;
+  const form = (sheet: boolean) => step === 'form' && <Form key={place.slot} at={place.slot!} typed={typed.current} zone={zone} h24={h24} sheet={sheet} moving={place.move !== null} draft={draft} onDraft={setDraft} onConfirm={confirm} onBack={() => stepBack(() => go({ slot: null }))} />;
 
   if (view !== 'month' && step !== 'done') return (
     <div className="board" data-view={view} ref={card}>
@@ -96,7 +98,7 @@ export function App() {
 
   return (
     <div className="page">
-      {views}
+      {views && <header>{views}</header>}
       <main className="card" data-step={step} ref={card}>
         {step === 'done'
           ? <Done booking={booked!} zone={zone} h24={h24} now={now} onMove={() => pickAgain(booked!)} onCancel={() => { change((l) => l.filter((b) => b !== booked && b.at !== booked!.at)); setNotice('Your call is cancelled. The time is free again.'); go({ done: null }); }} />

@@ -108,4 +108,43 @@ test('phone: a sheet that keeps the focus, closes with Escape, and nothing scrol
   await p.keyboard.press('Escape'); await p.locator('.shade').waitFor({ state: 'detached' });
   for (const width of [390, 360, 320]) { await p.setViewportSize({ width, height: 700 }); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width} px`); }
 });
+test('a shared link to a time: Back shows the other times and does not leave the page', async () => {
+  const p = await open('&date=2027-01-06&slot=2027-01-06T08:40Z'); await p.getByLabel('Your name').waitFor();
+  await p.getByRole('button', { name: 'Back' }).click(); await slot(p, '2:10pm').waitFor(); assert.match(await focused(p), /^2:10pm/);
+});
+test('week view: a time is one click or a few keys away, and the clock never covers an hour', async () => {
+  const p = await open('&view=week', { viewport: { width: 1440, height: 900 } }); await p.locator('.cell').first().waitFor();
+  const gap = () => p.evaluate(() => { const y = (e: Element) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; }; const now = y(document.querySelector('.now time')!); return Math.min(...[...document.querySelectorAll('.hours span')].map((e) => Math.abs(y(e) - now))); });
+  assert.equal(await p.locator('.now time').innerText(), '5:44pm'); assert.ok(await gap() > 13);
+  const q = await p.context().newPage(); await q.goto(base.replace('12:14', '12:35') + '&view=week'); await q.locator('.now').waitFor(); assert.ok(!(await q.locator('.hours').innerText()).includes('6:00pm')); await q.close();
+  await p.locator('.cell[tabindex="0"]').focus(); assert.match(await focused(p), /^6:50pm, Tuesday/);
+  await p.keyboard.press('ArrowRight'); assert.match(await focused(p), /^6:50pm, Wednesday/); await p.keyboard.press('Home'); assert.match(await focused(p), /^2:00pm, Wednesday/); await p.keyboard.press('ArrowDown');
+  await p.keyboard.press('Enter'); await p.getByRole('dialog').waitFor(); assert.match(await p.getByRole('dialog').innerText(), /Wednesday, December 30, 2026, 2:10 pm/);
+  await p.keyboard.press('Escape'); assert.match(await focused(p), /^2:10pm, Wednesday/);
+  await p.locator('.cell[aria-label^="3:00pm, Thursday"]').click(); await fill(p); await p.getByRole('button', { name: 'Confirm' }).click(); await p.getByText('December 31, 2026').waitFor();
+});
+test('column view: steps through the days, stops at both ends, and remembers the view', async () => {
+  const p = await open('&view=column', { viewport: { width: 1440, height: 900 } }); await p.locator('.slot').first().waitFor();
+  const title = () => p.locator('.bar h2').innerText(); assert.equal(await title(), 'Dec 29, 2026 – Jan 3, 2027'); assert.ok(await p.getByLabel('Earlier days').isDisabled());
+  await p.getByLabel('Later days').click(); assert.equal(await title(), 'Jan 4 – 9, 2027'); await p.reload(); assert.equal(await title(), 'Jan 4 – 9, 2027');
+  await p.getByRole('button', { name: 'Today' }).click(); assert.equal(await title(), 'Dec 29, 2026 – Jan 3, 2027');
+  for (let i = 0; i < 20 && await p.getByLabel('Later days').isEnabled(); i++) await p.getByLabel('Later days').click();
+  assert.equal(await title(), 'Feb 27 – Mar 4, 2027'); assert.ok(await p.locator('.slot').count() > 0, 'the last page still has a time'); await p.locator('[data-day="2027-02-10"]').click(); assert.equal(await title(), 'Feb 10 – 15, 2027');
+  await p.setViewportSize({ width: 800, height: 900 }); await p.locator('.times .slot').first().waitFor(); assert.equal(await p.locator('.board').count(), 0);
+});
+test('nothing that an accessibility checker can find, in seven states, light and dark', async () => {
+  const axe = readFileSync('node_modules/axe-core/axe.min.js', 'utf8');
+  const check = async (p: Page, what: string) => {
+    await p.evaluate(axe); const found = await p.evaluate(async () => (await (window as any).axe.run()).violations.map((v: any) => `${v.id}: ${v.nodes.slice(0, 2).map((n: any) => n.html.slice(0, 90) + ' ' + (n.any[0]?.message ?? '')).join(' | ')}`));
+    assert.deepEqual(found, [], what);
+  };
+  for (const colorScheme of ['light', 'dark'] as const) {
+    const p = await open('', { colorScheme, viewport: { width: 1440, height: 900 } }); await p.locator('.slot').first().waitFor(); await check(p, `month ${colorScheme}`);
+    await p.getByRole('button', { name: /Time zone/ }).click(); await check(p, `zones ${colorScheme}`); await p.keyboard.press('Escape');
+    await p.locator('.slot').first().click(); await p.getByRole('button', { name: 'Confirm' }).click(); await check(p, `errors ${colorScheme}`);
+    await fill(p); await p.getByRole('button', { name: 'Confirm' }).click(); await p.getByText('You are booked').waitFor(); await check(p, `booked ${colorScheme}`);
+    for (const view of ['week', 'column']) { await p.goto(`${base}&view=${view}`); await p.locator('.cell, .slot').first().waitFor(); await check(p, `${view} ${colorScheme}`); }
+    await p.locator('.slot').first().click(); await p.getByRole('dialog').waitFor(); await check(p, `dialog ${colorScheme}`);
+  }
+});
 test('no errors were printed on the way', () => assert.deepEqual(errors, []));

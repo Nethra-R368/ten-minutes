@@ -23,7 +23,7 @@ export function Times({ day, list, loading, zone, h24, notice, next, onH24, onPi
       <p className="notice" role="status">{notice}</p>
       <div className="list" ref={box} key={day ?? 'none'} aria-busy={loading} onKeyDown={keys}>
         {loading ? Array.from({ length: 5 }, (_, i) => <i key={i} className="hold" />)
-          : list?.length ? list.map((at, i) => <button key={at} type="button" className="slot" aria-label={`${texts[i]}, ${longDay(day!)}`} onClick={(e) => onPick(at, e.detail === 0)}>{texts[i]}</button>)
+          : list?.length ? list.map((at, i) => <button key={at} type="button" className="slot" data-at={at} aria-label={`${texts[i]}, ${longDay(day!)}`} onClick={(e) => onPick(at, e.detail === 0)}>{texts[i]}</button>)
           : day && <p className="none">No free times on this day.{next && <button type="button" onClick={() => onDay(next)}>Next free day: {longDay(next).replace(/, \d{4}$/, '')}</button>}</p>}
       </div>
     </section>

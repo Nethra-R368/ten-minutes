@@ -68,4 +68,12 @@ export function useBookings() {
 
 export function useDraft() {
   const [draft, set] = useState<Details>(() => { try { const d = JSON.parse(sessionStorage.getItem(KEY.draft) ?? 'null'); return d && Array.isArray(d.guests) ? { ...EMPTY, ...d } : EMPTY; } catch { return EMPTY; } });
-  const change = (d: Details) => { set(d); try { sessionStorage.setItem(K
+  const change = (d: Details) => { set(d); try { sessionStorage.setItem(KEY.draft, JSON.stringify(d)); } catch { /* only forgotten */ } };
+  return [draft, change] as const;
+}
+
+export function useMedia(query: string) {
+  const [narrow, set] = useState(() => matchMedia(query).matches);
+  useEffect(() => { const m = matchMedia(query); const f = () => set(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
+  return narrow;
+}

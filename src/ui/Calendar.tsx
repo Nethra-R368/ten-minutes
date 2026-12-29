@@ -38,9 +38,9 @@ export function Calendar({ grid, month, today, day, free, first, last, onDay, on
           if (!free) return <span key={c.day} className={c.day < today ? 'past' : 'ghost'}>{c.day < today ? +c.day.slice(8) : null}</span>;
           const n = free.get(c.day)?.length ?? 0;
           return (
-            <button key={c.day} type="button" className="day" data-day={c.day} data-open={n > 0} aria-pressed={c.day === day} aria-disabled={!n} aria-current={c.day === today ? 'date' : undefined}
+            <button key={c.day} type="button" className="day" data-day={c.day} data-open={n > 0} data-label={c.label || undefined} aria-pressed={c.day === day} aria-disabled={!n} aria-current={c.day === today ? 'date' : undefined}
               tabIndex={c.day === stop ? 0 : -1} aria-label={`${longDay(c.day)}, ${n ? `${n} free times` : 'no free times'}`} onClick={() => n && onDay(c.day)} onKeyDown={(e) => keys(e, c.day)}>
-              {c.label && <small>{c.label}</small>}{+c.day.slice(8)}
+              {+c.day.slice(8)}
             </button>
           );
         })}
