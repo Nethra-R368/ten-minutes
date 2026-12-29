@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { clockText, longDay, wall } from '../model/time.ts';
 import { HOST, problems, type Details } from '../model/booking.ts';
 import { Icon } from './icons.tsx';
@@ -14,17 +14,18 @@ function Field({ label, error, need, children }: { label: string; error?: string
 
 export function Form({ at, typed, zone, h24, sheet, moving, draft, onDraft, onConfirm, onBack }: Props) {
   const form = useRef<HTMLFormElement>(null);
-  const [tried, setTried] = useState(false);
-  const wrong = tried ? problems(draft) : {};
+  const [tries, setTries] = useState(0);
+  const wrong = tries ? problems(draft) : {};
   const set = (d: Partial<Details>) => onDraft({ ...draft, ...d });
   // whoever came by keyboard, and everybody on a phone, goes on in the first field
   useEffect(() => { (typed || sheet ? form.current?.querySelector('input') : form.current)?.focus({ preventScroll: true }); }, []); // eslint-disable-line
 
   const send = (e: FormEvent) => {
-    e.preventDefault(); setTried(true);
-    if (!Object.keys(problems(draft)).length) { onConfirm(draft); return; }
-    requestAnimationFrame(() => form.current?.querySelector<HTMLElement>('[aria-invalid]')?.focus());
+    e.preventDefault(); setTries((n) => n + 1);
+    if (!Object.keys(problems(draft)).length) onConfirm(draft);
   };
+  // the errors and the cursor arrive together, so nothing typed in between is lost
+  useLayoutEffect(() => { if (tries) form.current?.querySelector<HTMLElement>('[aria-invalid]')?.focus(); }, [tries]);
   const keys = (e: KeyboardEvent) => {
     if (e.key === 'Escape') { e.preventDefault(); onBack(); }
     if (e.key !== 'Tab' || !sheet) return; // the sheet covers the page, so Tab stays inside it

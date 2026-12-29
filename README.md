@@ -24,6 +24,8 @@ One screen I had never studied, rebuilt from screenshots against the clock. It i
 | 21 | the first 13 tests in a real browser pass |
 | 28 | week view, column view, details as a dialog |
 | 32 | 15 tests without and 17 with a browser pass, one of them an accessibility check of seven states, light and dark |
+| 37 | pushed. GitHub runs the same tests on its own computer, and one of them fails |
+| 41 | the fault is found, proven by a test that fails every time, and fixed |
 
 These are the minutes of the AI that wrote the code (see below), not mine.
 
@@ -65,11 +67,13 @@ And what a picture cannot show:
 
 ## What went wrong, and what I change for the finale
 
-1. It took five visits to the reference, because I had forgotten states: hover, loading, movement, the second page. **In the finale one script photographs every state before the first line of code.**
-2. Two of those pictures were useless because the page was not ready to be clicked. **Wait for a visible change, never for a number of seconds.**
-3. One class name was used for two things, and the top bar pulsed like a loading bar. No test saw it, my eyes did. **Look at every state after every new view.**
-4. "Back" left the page for anybody who came by a shared link. **Every address is opened cold once.**
-5. Copying pale grey also copies a fault. **Large things follow the reference, small text follows the contrast rule.**
+1. The cursor went to the first wrong field one screen frame after the errors appeared, so quick fingers would have lost a letter. On my
+   laptop the test always passed, on GitHub's faster computer it did not. **In the finale the tests run there from the first push, not at the end.**
+2. It took five visits to the reference, because I had forgotten states: hover, loading, movement, the second page. **In the finale one script photographs every state before the first line of code.**
+3. Two of those pictures were useless because the page was not ready to be clicked. **Wait for a visible change, never for a number of seconds.**
+4. One class name was used for two things, and the top bar pulsed like a loading bar. No test saw it, a look at the picture did. **Look at every state after every new view.**
+5. "Back" left the page for anybody who came by a shared link. **Every address is opened cold once.**
+6. Copying pale grey also copies a fault. **Large things follow the reference, small text follows the contrast rule.**
 
 Not done: calendar overlay and other extras of the reference. The confirmation screen is my own design, because seeing theirs
 would have meant booking somebody's time. Not yet tested on a real phone or with a screen reader.

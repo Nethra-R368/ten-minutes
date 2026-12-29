@@ -50,8 +50,10 @@ test('arrow keys walk into the next month and back', async () => {
   await p.keyboard.press('ArrowLeft'); await p.getByText('January 2027').waitFor(); assert.equal(await focused(p), '2027-01-31');
 });
 test('the form says what is wrong and goes there', async () => {
-  const p = await open(); await p.locator('.slot').first().click(); await p.getByRole('button', { name: 'Confirm' }).click();
-  assert.equal(await p.locator('.error').count(), 2); assert.equal(await p.evaluate(() => document.activeElement!.getAttribute('autocomplete')), 'name');
+  const p = await open(); await p.locator('.slot').first().click(); await p.getByRole('button', { name: 'Confirm' }).waitFor();
+  // in the same moment, not one frame later: whoever types on at once must not lose a letter
+  assert.equal(await p.evaluate(async () => { document.querySelector<HTMLElement>('.form .main')!.click(); await null; await null; return document.activeElement!.getAttribute('autocomplete'); }), 'name');
+  assert.equal(await p.locator('.error').count(), 2);
   await fill(p, 'Ravi', 'ravi@'); await p.getByRole('button', { name: 'Confirm' }).click();
   assert.deepEqual(await p.locator('.error').allTextContents(), ['This address is missing something, like the part after @']);
   assert.equal(await p.evaluate(() => document.activeElement!.getAttribute('autocomplete')), 'email');
