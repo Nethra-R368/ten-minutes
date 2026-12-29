@@ -25,7 +25,6 @@ export function Info({ zone, h24, now, slot, moving, onZone }: { zone: string; h
         <li><Icon name="link" /><span>Video call</span></li>
         <li>{slot === null ? <ZonePicker zone={zone} now={now} onZone={onZone} /> : <><Icon name="globe" /><span>{zone.replaceAll('_', ' ')}</span></>}</li>
       </ul>
-      <p className="label">Practice build. Nothing you type leaves this browser.</p>
     </section>
   );
 }

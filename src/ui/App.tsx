@@ -87,7 +87,7 @@ export function App() {
 
   if (view !== 'month' && step !== 'done') return (
     <div className="board" data-view={view} ref={card}>
-      <aside className="side">{info}{calendar}</aside>
+      <aside className="side">{info}{calendar}<p className="label">Practice build. Nothing you type leaves this browser.</p></aside>
       <main>
         <Bar days={board} today={today} last={lastDay} onStart={(d) => { setNotice(''); go({ day: d, month: null }); }}><p className="notice" role="status">{notice}</p><Clock h24={h24} onH24={setH24} />{views}</Bar>
         {view === 'week' ? <Week days={board} today={today} free={free} zone={zone} h24={h24} now={now} onPick={(at, k) => pick(start, at, k)} /> : <Columns days={board} today={today} free={free} zone={zone} h24={h24} now={now} onPick={(at, k) => pick(start, at, k)} />}
