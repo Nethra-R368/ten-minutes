@@ -40,7 +40,7 @@ export function ZonePicker({ zone, now, onZone }: { zone: string; now: number; o
   };
   return (
     <span className="zone" ref={root}>
-      <button type="button" className="zone-now" ref={trigger} aria-haspopup="listbox" aria-expanded={open} aria-label={`Time zone: ${nice(zone)}`} onClick={() => open ? close(true) : show()}>{nice(zone)}<Icon name="updown" size={14} /></button>
+      <button type="button" className="zone-now" ref={trigger} aria-haspopup="listbox" aria-expanded={open} aria-label={`Time zone: ${nice(zone)}`} onClick={() => open ? close(true) : show()}><Icon name="globe" />{nice(zone)}<Icon name="updown" size={14} /></button>
       {open && <span className="zone-pop">
         <span className="zone-find"><Icon name="search" /><input autoFocus role="combobox" aria-label="Search time zones" aria-expanded="true" aria-controls={id} aria-activedescendant={zones[at] ? `${id}-${at}` : undefined} placeholder="Time zone" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={keys} /></span>
         <ul id={id} role="listbox" aria-label="Time zones" ref={list}>

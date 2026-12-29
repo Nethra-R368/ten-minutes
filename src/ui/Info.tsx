@@ -23,7 +23,7 @@ export function Info({ zone, h24, now, slot, moving, onZone }: { zone: string; h
         {slot !== null && <li><Icon name="day" /><span>{longDay(wall(slot, zone).day)}<br />{span(slot, zone, h24)}</span></li>}
         <li><Icon name="clock" /><span>{HOST.minutes} min</span></li>
         <li><Icon name="link" /><span>Link meeting</span></li>
-        <li><Icon name="globe" />{slot === null ? <ZonePicker zone={zone} now={now} onZone={onZone} /> : <span>{zone.replaceAll('_', ' ')}</span>}</li>
+        <li>{slot === null ? <ZonePicker zone={zone} now={now} onZone={onZone} /> : <><Icon name="globe" /><span>{zone.replaceAll('_', ' ')}</span></>}</li>
       </ul>
     </section>
   );
