@@ -20,33 +20,33 @@ One screen I had never studied, rebuilt from screenshots against the clock. It i
 |---|---|
 | 0 to 9 | screenshots of the reference, sizes and colours read off the pixels |
 | 13 | first version: month, times, time zones, details, confirmation |
-| 20 | 99.7 % of the pixels of the month view match at 1440 px, 99.8 % on a phone |
+| 20 | laid over the reference: all 32 measured texts, icons and boxes of the month view stand within 1 px of their place, on a phone 22 of 23 |
 | 21 | the first 13 tests in a real browser pass |
 | 28 | week view, column view, details as a dialog |
 | 32 | 15 tests without and 17 with a browser pass, one of them an accessibility check of seven states, light and dark |
 | 37 | pushed. GitHub runs the same tests on its own computer, and one of them fails |
 | 41 | the fault is found, proven by a test that fails every time, and fixed |
+| 50 | second round of measuring. It finds what the first one had hidden, up to 8 px, see 2 below |
 
 These are the minutes of the AI that wrote the code (see below), not mine.
 
 ## How close
 
-Each state was laid over the reference at the same size, time and time zone, with the same texts. A pixel counts as different
-when its brightness is off by more than 40 of 255.
+Each state was laid over the reference at the same size, time and time zone, with the same texts. Then every text, icon and box
+was measured: how far does it stand from its place?
 
-| State | Pixels that differ |
-|---|---|
-| Month, 1440 px | 0.2 % |
-| Another day picked, 24-hour clock | 0.3 % |
-| January, loading and loaded | 0.2 % and 0.3 % |
-| Details form | 0.4 % |
-| Dark | 0.4 % |
-| Phone, 390 px | 0.2 % |
-| Time zone list | 1.3 %, the lists stand at different places |
-| Week and columns | 0.9 to 1.8 %, mostly because their host has other appointments |
-| Details on a phone | 3.5 %, the page behind the sheet is scrolled differently |
+| State | Measured | Within 1 px | Largest distance |
+|---|---|---|---|
+| Month, 1440 px | 32 | 32 | 1 px |
+| Details | 16 | 16 | 1 px |
+| Week | 10 | 9 | 2 px. The lines of all days and hours are on the same pixel |
+| Columns | 23 | 19 | 1 px, but for four day names: here they stand in the middle of their column, there up to 7 px beside it |
+| Details over the page | 14 | 14 | 1 px |
+| Phone, 390 px | 23 | 22 | 2 px |
+| Details on a phone | 14 | 14 | 1 px |
 
-The reference pictures are not in this repository, because they show somebody else's page.
+Colours were read off the pixels. The dark theme was compared with difference pictures only. The reference pictures are not in this
+repository, because they show somebody else's page.
 
 ## Where it goes on purpose another way
 
@@ -69,13 +69,15 @@ And what a picture cannot show:
 
 1. The cursor went to the first wrong field one screen frame after the errors appeared, so quick fingers would have lost a letter. On my
    laptop the test always passed, on GitHub's faster computer it did not. **In the finale the tests run there from the first push, not at the end.**
-2. It took five visits to the reference, because I had forgotten states: hover, loading, movement, the second page. **In the finale one script photographs every state before the first line of code.**
-3. Two of those pictures were useless because the page was not ready to be clicked. **Wait for a visible change, never for a number of seconds.**
-4. One class name was used for two things, and the top bar pulsed like a loading bar. No test saw it, a look at the picture did. **Look at every state after every new view.**
-5. "Back" left the page for anybody who came by a shared link. **Every address is opened cold once.**
-6. Copying pale grey also copies a fault. **Large things follow the reference, small text follows the contrast rule.**
+2. My first measure flattered me. 99.7 % of all pixels were the same, but an empty page would have reached 98.8 %. Measuring distances instead
+   showed day names, tags and lines up to 8 px off. **In the finale PARITY.md gets distances, not percentages.**
+3. It took five visits to the reference, because I had forgotten states: hover, loading, movement, the second page. **In the finale one script photographs every state before the first line of code.**
+4. Two of those pictures were useless because the page was not ready to be clicked. **Wait for a visible change, never for a number of seconds.**
+5. One class name was used for two things, and the top bar pulsed like a loading bar. No test saw it, a look at the picture did. **Look at every state after every new view.**
+6. "Back" left the page for anybody who came by a shared link. **Every address is opened cold once.**
+7. Copying pale grey also copies a fault. **Large things follow the reference, small text follows the contrast rule.**
 
-Not done: calendar overlay and other extras of the reference. The confirmation screen is my own design, because seeing theirs
+Not done: calendar overlay and other extras of the reference. The heading of the details window has a typeface of its own there, here it is Inter. The confirmation screen is my own design, because seeing theirs
 would have meant booking somebody's time. Not yet tested on a real phone or with a screen reader.
 
 ## Run it
